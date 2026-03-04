@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Automation Demo Suite — Healthcare & Dental</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--surface:#111827;--surface2:#1a2235;--surface3:#232d42;
+  --accent:#22d3ee;--accent2:#818cf8;--accent3:#34d399;--accent4:#f472b6;--accent5:#fb923c;--accent6:#a78bfa;--accent7:#38bdf8;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:#1e293b;--glow:rgba(34,211,238,0.15);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 40%,rgba(34,211,238,0.08) 0%,transparent 50%),radial-gradient(circle at 70% 60%,rgba(129,140,248,0.06) 0%,transparent 50%);animation:heroGlow 8s ease-in-out infinite alternate}
+@keyframes heroGlow{0%{transform:translate(0,0)}100%{transform:translate(-2%,1%)}}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:99px;border:1px solid var(--border);background:var(--surface);font-size:.8rem;color:var(--accent);margin-bottom:2rem;animation:fadeUp .6s ease}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;line-height:1.1;margin-bottom:1rem;animation:fadeUp .6s ease .1s both}
+.hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.15rem;color:var(--text2);max-width:600px;margin-bottom:2.5rem;animation:fadeUp .6s ease .2s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem;max-width:900px;width:100%;animation:fadeUp .6s ease .3s both}
+.nav-card{padding:1rem;border-radius:12px;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all .3s;text-decoration:none;color:var(--text)}
+.nav-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 30px var(--glow)}
+.nav-card .label{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.3rem}
+.nav-card .title{font-size:.9rem;font-weight:500}
+
+/* SECTIONS */
+.demo-section{min-height:100vh;padding:4rem 2rem;max-width:1100px;margin:0 auto}
+.section-header{margin-bottom:2.5rem}
+.section-header .tag{display:inline-block;padding:.3rem .8rem;border-radius:6px;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.75rem}
+.section-header h2{font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:.5rem}
+.section-header p{color:var(--text2);font-size:1rem;max-width:600px}
+
+/* DEMO CONTAINERS */
+.demo-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:2rem}
+.demo-toolbar{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem;border-bottom:1px solid var(--border);background:var(--surface2)}
+.demo-toolbar .dot{width:10px;height:10px;border-radius:50%}
+.demo-toolbar .dot:nth-child(1){background:#ef4444}
+.demo-toolbar .dot:nth-child(2){background:#eab308}
+.demo-toolbar .dot:nth-child(3){background:#22c55e}
+.demo-toolbar .url{margin-left:.75rem;padding:.3rem .75rem;border-radius:6px;background:var(--surface);font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text3);flex:1}
+.demo-body{padding:1.5rem}
+
+/* CHAT UI */
+.chat-container{display:flex;flex-direction:column;gap:.75rem;max-height:500px;overflow-y:auto;padding-right:.5rem}
+.chat-container::-webkit-scrollbar{width:4px}
+.chat-container::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.msg{max-width:80%;padding:.75rem 1rem;border-radius:12px;font-size:.9rem;line-height:1.5;animation:msgIn .3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.msg.bot{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.bot .name{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.25rem;text-transform:uppercase;letter-spacing:.04em}
+.chat-input{display:flex;gap:.5rem;margin-top:1rem}
+.chat-input input{flex:1;padding:.75rem 1rem;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:.9rem;outline:none;transition:border-color .2s}
+.chat-input input:focus{border-color:var(--accent)}
+.chat-input button{padding:.75rem 1.25rem;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600;cursor:pointer;transition:transform .15s}
+.chat-input button:hover{transform:scale(1.03)}
+
+/* PHONE UI */
+.phone-frame{width:320px;margin:0 auto;background:var(--bg);border-radius:28px;border:2px solid var(--border);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.phone-notch{width:120px;height:24px;background:var(--bg);border-radius:0 0 14px 14px;margin:0 auto;border:1px solid var(--border);border-top:none}
+.phone-screen{padding:1rem}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .day-label{font-size:.7rem;color:var(--text3);font-weight:600;padding:.3rem}
+.cal-grid .day{padding:.5rem .3rem;border-radius:8px;font-size:.8rem;cursor:pointer;transition:all .2s}
+.cal-grid .day:hover{background:var(--surface3)}
+.cal-grid .day.booked{background:rgba(34,211,238,0.15);color:var(--accent);font-weight:600}
+.cal-grid .day.available{background:rgba(52,211,153,0.12);color:var(--accent3)}
+.cal-grid .day.empty{opacity:0;pointer-events:none}
+.cal-grid .day.noshow{background:rgba(244,114,182,0.15);color:var(--accent4)}
+.cal-grid .day.filled{background:rgba(251,146,60,0.15);color:var(--accent5)}
+
+/* FORM */
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:.35rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.65rem .85rem;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:.85rem;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+/* REVIEW CARDS */
+.review-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.75rem;transition:all .3s}
+.review-card:hover{border-color:var(--accent5)}
+.review-stars{color:#eab308;font-size:.9rem;margin-bottom:.4rem}
+.review-text{font-size:.85rem;color:var(--text2);margin-bottom:.5rem}
+.review-reply{background:var(--surface3);border-radius:8px;padding:.75rem;margin-top:.5rem;border-left:3px solid var(--accent3);font-size:.82rem;color:var(--text2)}
+.review-reply .ai-badge{display:inline-block;font-size:.65rem;background:rgba(52,211,153,0.15);color:var(--accent3);padding:.1rem .5rem;border-radius:4px;font-weight:700;margin-bottom:.3rem}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:1.5rem;padding-left:1rem}
+.tl-item::before{content:'';position:absolute;left:-1.55rem;top:.35rem;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent6);background:var(--bg)}
+.tl-item.sent::before{background:var(--accent3);border-color:var(--accent3)}
+.tl-item.opened::before{background:var(--accent);border-color:var(--accent)}
+.tl-item.booked::before{background:var(--accent5);border-color:var(--accent5)}
+.tl-item .tl-time{font-size:.7rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.tl-item .tl-title{font-size:.9rem;font-weight:600}
+.tl-item .tl-desc{font-size:.82rem;color:var(--text2)}
+
+/* WORKFLOW */
+.workflow{display:flex;gap:1rem;overflow-x:auto;padding-bottom:1rem}
+.wf-step{min-width:200px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem;position:relative;flex-shrink:0}
+.wf-step::after{content:'\2192';position:absolute;right:-1rem;top:50%;transform:translateY(-50%);color:var(--text3);font-size:1.2rem}
+.wf-step:last-child::after{display:none}
+.wf-step .step-num{font-size:.65rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+.wf-step .step-title{font-size:.9rem;font-weight:600;margin-bottom:.25rem}
+.wf-step .step-desc{font-size:.78rem;color:var(--text2)}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center}
+.stat-card .val{font-size:1.8rem;font-weight:700;font-family:'Playfair Display',serif}
+.stat-card .label{font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-top:.2rem}
+
+/* ANIMATED TYPING */
+.typing{display:inline-flex;gap:3px;padding:.5rem .75rem}
+.typing span{width:6px;height:6px;background:var(--text3);border-radius:50%;animation:typing 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+/* STATUS BADGES */
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.badge.success{background:rgba(52,211,153,0.15);color:var(--accent3)}
+.badge.warning{background:rgba(251,146,60,0.15);color:var(--accent5)}
+.badge.info{background:rgba(34,211,238,0.15);color:var(--accent)}
+.badge.error{background:rgba(244,114,182,0.15);color:var(--accent4)}
+
+/* PROGRESS BAR */
+.progress-bar{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden;margin:.5rem 0}
+.progress-bar .fill{height:100%;border-radius:3px;transition:width 1.5s ease}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.2rem;border-radius:8px;border:none;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 15px var(--glow)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:.4rem .8rem;font-size:.78rem}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-grid{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .workflow{flex-direction:column}
+  .wf-step::after{display:none}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span> Live Interactive Demos</div>
+  <h1>AI Automation <span>Demo Suite</span></h1>
+  <p>7 working demo projects showcasing AI-powered automation for healthcare & dental practices in San Francisco</p>
+  <div class="nav-grid">
+    <a href="#demo-a" class="nav-card" style="--c:var(--accent)"><div class="label" style="color:var(--accent)">Service A</div><div class="title">AI Receptionist</div></a>
+    <a href="#demo-b" class="nav-card"><div class="label" style="color:var(--accent2)">Service B</div><div class="title">AI Chatbot</div></a>
+    <a href="#demo-c" class="nav-card"><div class="label" style="color:var(--accent3)">Service C</div><div class="title">Smart Scheduling</div></a>
+    <a href="#demo-d" class="nav-card"><div class="label" style="color:var(--accent5)">Service D</div><div class="title">Patient Intake</div></a>
+    <a href="#demo-e" class="nav-card"><div class="label" style="color:var(--accent4)">Service E</div><div class="title">Review Management</div></a>
+    <a href="#demo-f" class="nav-card"><div class="label" style="color:var(--accent6)">Service F</div><div class="title">Patient Recall</div></a>
+    <a href="#demo-g" class="nav-card"><div class="label" style="color:var(--accent7)">Service G</div><div class="title">Workflow Automation</div></a>
+  </div>
+</section>
+
+<!-- ===== DEMO A: AI RECEPTIONIST ===== -->
+<section class="demo-section" id="demo-a">
+  <div class="section-header">
+    <div class="tag" style="background:rgba(34,211,238,0.12);color:var(--accent)">Service A</div>
+    <h2>AI Receptionist — 24/7 Call Handling</h2>
+    <p>Never miss a patient call again. AI answers, qualifies, and books — even at 2 AM.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" style="color:var(--accent)">97%</div><div class="label">Calls Answered</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent3)">+34</div><div class="label">New Patients/Mo</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent5)">$12.4K</div><div class="label">Revenue Recovered</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent4)">2.1s</div><div class="label">Avg Answer Time</div></div>
+  </div>
+  <div class="demo-box">
+    <div class="demo-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">☎ ai-receptionist.demo — Live Call Simulation</div></div>
+    <div class="demo-body">
+      <div class="chat-container" id="chatA">
+        <div class="msg bot"><div class="name">🤖 AI Receptionist — Soothing Dental SF</div>Thank you for calling Soothing Dental! I'm your AI assistant. I can help you book an appointment, check our hours, or answer questions about our services. How can I help you today?</div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="inputA" placeholder="Try: 'I need a cleaning next week' or 'Do you take Delta Dental?'" onkeypress="if(event.key==='Enter')sendA()">
+        <button onclick="sendA()">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO B: AI CHATBOT ===== -->
+<section class="demo-section" id="demo-b">
+  <div class="section-header">
+    <div class="tag" style="background:rgba(129,140,248,0.12);color:var(--accent2)">Service B</div>
+    <h2>AI Chatbot — Website & SMS</h2>
+    <p>Convert website visitors into booked patients with an intelligent chatbot.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" style="color:var(--accent2)">5.2%</div><div class="label">Conversion Rate</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent3)">+22</div><div class="label">Bookings/Mo</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent)">89%</div><div class="label">Questions Resolved</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent5)">24/7</div><div class="label">Availability</div></div>
+  </div>
+  <div class="demo-box">
+    <div class="demo-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">💬 website-chatbot.demo — Dental Practice Widget</div></div>
+    <div class="demo-body" style="display:flex;gap:1.5rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:280px">
+        <div style="background:var(--surface2);border-radius:12px;padding:1.5rem;border:1px solid var(--border);margin-bottom:1rem">
+          <div style="font-size:.75rem;color:var(--accent2);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem">🌐 Preview: Practice Website</div>
+          <div style="background:var(--surface3);border-radius:8px;padding:1rem;margin-bottom:1rem">
+            <div style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:.3rem">Soothing Dental SF</div>
+            <div style="font-size:.8rem;color:var(--text3)">450 Sutter St #2500, San Francisco, CA 94108</div>
+            <div style="font-size:.8rem;color:var(--text3)">★★★★★ 4.9 (613 reviews)</div>
+          </div>
+          <div style="font-size:.82rem;color:var(--text2);margin-bottom:1rem">Quality dental services including concierge and cosmetic dentistry. Free Uber rides, Netflix during treatment, and 24/7 access through our platform.</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <span class="badge info">Invisalign</span>
+            <span class="badge success">Accepting Patients</span>
+            <span class="badge warning">Same-Day Available</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:280px">
+        <div class="chat-container" id="chatB" style="max-height:340px">
+          <div class="msg bot"><div class="name">💬 Soothing Dental Chat</div>Hi there! 👋 Welcome to Soothing Dental. I can help you with booking, insurance questions, pricing, or anything else. What brings you in today?</div>
+        </div>
+        <div class="chat-input">
+          <input type="text" id="inputB" placeholder="Try: 'How much for teeth whitening?'" onkeypress="if(event.key==='Enter')sendB()">
+          <button onclick="sendB()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO C: SMART SCHEDULING ===== -->
+<section class="demo-section" id="demo-c">
+  <div class="section-header">
+    <div class="tag" style="background:rgba(52,211,153,0.12);color:var(--accent3)">Service C</div>
+    <h2>Smart Scheduling & No-Show Reduction</h2>
+    <p>AI-powered scheduling that fills cancellations, reduces no-shows by 40%, and optimizes provider time.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" style="color:var(--accent3)">-42%</div><div class="label">No-Shows</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent)">94%</div><div class="label">Chair Utilization</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent5)">11</div><div class="label">Cancellations Filled/Mo</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent4)">$3.3K</div><div class="label">Saved Monthly</div></div>
+  </div>
+  <div class="demo-box">
+    <div class="demo-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">📅 smart-scheduler.demo — March 2026</div></div>
+    <div class="demo-body">
+      <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap">
+        <span class="badge info">● Booked</span>
+        <span class="badge success">● Available (AI-optimized)</span>
+        <span class="badge error">● No-Show Predicted</span>
+        <span class="badge warning">● Cancellation → AI Filled</span>
+      </div>
+      <div class="cal-grid">
+        <div class="day-label">Mon</div><div class="day-label">Tue</div><div class="day-label">Wed</div><div class="day-label">Thu</div><div class="day-label">Fri</div><div class="day-label">Sat</div><div class="day-label">Sun</div>
+        <div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day empty"></div><div class="day booked">1</div>
+        <div class="day booked">2</div><div class="day booked">3</div><div class="day filled" title="Cancellation filled by AI">4 ✦</div><div class="day booked">5</div><div class="day available">6</div><div class="day booked">7</div><div class="day available">8</div>
+        <div class="day booked">9</div><div class="day noshow" title="No-show predicted — SMS reminder sent">10 ⚠</div><div class="day booked">11</div><div class="day filled" title="Cancellation filled by AI">12 ✦</div><div class="day booked">13</div><div class="day available">14</div><div class="day booked">15</div>
+        <div class="day booked">16</div><div class="day booked">17</div><div class="day noshow" title="No-show predicted — SMS reminder sent">18 ⚠</div><div class="day filled" title="Cancellation filled by AI">19 ✦</div><div class="day booked">20</div><div class="day booked">21</div><div class="day available">22</div>
+        <div class="day available">23</div><div class="day booked">24</div><div class="day booked">25</div><div class="day filled" title="Cancellation filled by AI">26 ✦</div><div class="day booked">27</div><div class="day booked">28</div><div class="day available">29</div>
+        <div class="day booked">30</div><div class="day booked">31</div>
+      </div>
+      <div style="margin-top:1.25rem;background:var(--surface2);border-radius:10px;padding:1rem;border:1px solid var(--border)">
+        <div style="font-size:.8rem;font-weight:700;color:var(--accent3);margin-bottom:.5rem">🔔 AI SMS Reminder Preview</div>
+        <div style="background:var(--surface3);border-radius:8px;padding:.75rem;font-size:.85rem;color:var(--text2)">
+          "Hi Sarah! 👋 This is a reminder from Soothing Dental — your cleaning is tomorrow (March 10) at 2:00 PM with Dr. Saeidi. Reply CONFIRM to keep your spot or RESCHEDULE if you need a new time. We have availability on March 14 at 10 AM. See you soon!"
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO D: PATIENT INTAKE ===== -->
+<section class="demo-section" id="demo-d">
+  <div class="section-header">
+    <div class="tag" style="background:rgba(251,146,60,0.12);color:var(--accent5)">Service D</div>
+    <h2>Patient Intake & Insurance Verification</h2>
+    <p>Digital forms that auto-populate records and verify insurance before the visit.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" style="color:var(--accent5)">-70%</div><div class="label">Admin Time</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent3)">98%</div><div class="label">Form Completion</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent)">Auto</div><div class="label">Insurance Check</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent2)">3 min</div><div class="label">Avg Intake Time</div></div>
+  </div>
+  <div class="demo-box">
+    <div class="demo-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">📋 patient-intake.demo — New Patient Form</div></div>
+    <div class="demo-body">
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:300px">
+          <div style="font-size:.85rem;font-weight:600;margin-bottom:1rem;color:var(--accent5)">📋 Smart Intake Form</div>
+          <div class="form-row">
+            <div class="form-group"><label>First Name</label><input value="Sarah" readonly></div>
+            <div class="form-group"><label>Last Name</label><input value="Chen" readonly></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Date of Birth</label><input type="date" value="1989-04-15" readonly></div>
+            <div class="form-group"><label>Phone</label><input value="(415) 555-0142" readonly></div>
+          </div>
+          <div class="form-group"><label>Email</label><input value="sarah.chen@gmail.com" readonly></div>
+          <div class="form-row">
+            <div class="form-group"><label>Insurance Provider</label><select><option>Delta Dental PPO</option></select></div>
+            <div class="form-group"><label>Member ID</label><input value="DDC-892741563" readonly></div>
+          </div>
+          <div class="form-group"><label>Reason for Visit</label><select><option>Routine Cleaning & Exam</option></select></div>
+          <button class="btn btn-primary" onclick="runInsuranceCheck()" style="margin-top:.5rem;width:100%">⚡ Auto-Verify Insurance</button>
+        </div>
+        <div style="flex:1;min-width:280px">
+          <div style="font-size:.85rem;font-weight:600;margin-bottom:1rem;color:var(--accent3)">✅ AI Verification Results</div>
+          <div id="insurance-result" style="background:var(--surface2);border-radius:12px;padding:1.25rem;border:1px solid var(--border)">
+            <div style="color:var(--text3);font-size:.85rem;text-align:center;padding:2rem 0">Click "Auto-Verify Insurance" to run AI check</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO E: REVIEW MANAGEMENT ===== -->
+<section class="demo-section" id="demo-e">
+  <div class="section-header">
+    <div class="tag" style="background:rgba(244,114,182,0.12);color:var(--accent4)">Service E</div>
+    <h2>Review & Reputation Management AI</h2>
+    <p>Auto-request reviews, AI-draft responses, and monitor your online reputation.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" style="color:var(--accent5)">4.9★</div><div class="label">Google Rating</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent3)">+18</div><div class="label">New Reviews/Mo</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent)"><2hr</div><div class="label">Response Time</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent4)">100%</div><div class="label">Reply Rate</div></div>
+  </div>
+  <div class="demo-box">
+    <div class="demo-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">⭐ review-ai.demo — Reputation Dashboard</div></div>
+    <div class="demo-body">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div style="font-size:.8rem;font-weight:600;margin-bottom:.3rem">Maria G. — Google · 2 hours ago</div>
+        <div class="review-text">"Dr. Saeidi was amazing! The whole team made me feel so comfortable. Free Uber ride was a nice touch. Will definitely be coming back!"</div>
+        <div class="review-reply">
+          <div class="ai-badge">✨ AI-Generated Reply</div>
+          Thank you so much for your kind words, Maria! We're thrilled to hear you had a great experience with Dr. Saeidi and our team. The free Uber ride is one of our favorite perks too! We look forward to seeing you at your next visit. 😊
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★☆☆</div>
+        <div style="font-size:.8rem;font-weight:600;margin-bottom:.3rem">James T. — Yelp · 5 hours ago</div>
+        <div class="review-text">"Good dental work but waited 25 minutes past my appointment time. The office was busy."</div>
+        <div class="review-reply">
+          <div class="ai-badge">✨ AI-Generated Reply</div>
+          Hi James, thank you for your feedback. We sincerely apologize for the wait — we know your time is valuable. We're actively improving our scheduling to minimize delays. We'd love the chance to make it up to you at your next visit. Please don't hesitate to reach out to us directly at (415) 989-3953.
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div style="font-size:.8rem;font-weight:600;margin-bottom:.3rem">Priya K. — Google · 1 day ago</div>
+        <div class="review-text">"Best dental experience I've ever had. Noise-cancelling headphones and Netflix during cleaning? Sign me up forever."</div>
+        <button class="btn btn-sm btn-outline" onclick="generateReply(this)" style="margin-top:.5rem">✨ Generate AI Reply</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO F: PATIENT RECALL ===== -->
+<section class="demo-section" id="demo-f">
+  <div class="section-header">
+    <div class="tag" style="background:rgba(167,139,250,0.12);color:var(--accent6)">Service F</div>
+    <h2>Patient Recall & Follow-Up Automation</h2>
+    <p>Re-engage lapsed patients and automate treatment follow-ups with AI-personalized outreach.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" style="color:var(--accent6)">127</div><div class="label">Patients Reactivated</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent3)">34%</div><div class="label">Open Rate</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent5)">$50.8K</div><div class="label">Revenue Recovered</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent)">12%</div><div class="label">Rebooking Rate</div></div>
+  </div>
+  <div class="demo-box">
+    <div class="demo-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">📨 recall-engine.demo — Patient: David Martinez</div></div>
+    <div class="demo-body">
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <div style="font-size:.85rem;font-weight:600;margin-bottom:.75rem;color:var(--accent6)">👤 Patient Profile</div>
+          <div style="background:var(--surface2);border-radius:10px;padding:1rem;border:1px solid var(--border);margin-bottom:1rem">
+            <div style="font-weight:600;margin-bottom:.5rem">David Martinez</div>
+            <div style="font-size:.82rem;color:var(--text2)">Last visit: <span style="color:var(--accent4)">8 months ago</span></div>
+            <div style="font-size:.82rem;color:var(--text2)">Overdue for: Cleaning, X-rays</div>
+            <div style="font-size:.82rem;color:var(--text2)">Outstanding treatment: Crown (#14)</div>
+            <div style="font-size:.82rem;color:var(--text2)">Insurance: Delta Dental (expires Dec 2026)</div>
+            <div style="margin-top:.5rem"><span class="badge error">Lapsed</span> <span class="badge warning">Insurance Benefits Unused</span></div>
+          </div>
+          <div style="font-size:.85rem;font-weight:600;margin-bottom:.5rem;color:var(--accent3)">📊 Engagement Score</div>
+          <div class="progress-bar"><div class="fill" style="width:35%;background:linear-gradient(90deg,var(--accent4),var(--accent5))"></div></div>
+          <div style="font-size:.75rem;color:var(--text3)">35/100 — Low engagement, high reactivation priority</div>
+        </div>
+        <div style="flex:1;min-width:280px">
+          <div style="font-size:.85rem;font-weight:600;margin-bottom:.75rem;color:var(--accent)">🔄 AI Recall Sequence</div>
+          <div class="timeline">
+            <div class="tl-item sent"><div class="tl-time">Day 1 — SMS Sent</div><div class="tl-title">Friendly Reminder</div><div class="tl-desc">"Hi David! It's been a while since your last visit at Soothing Dental. Your insurance covers 2 cleanings/year — don't leave benefits on the table! Book now: [link]"</div></div>
+            <div class="tl-item opened"><div class="tl-time">Day 3 — Email Opened</div><div class="tl-title">Benefits Expiration Alert</div><div class="tl-desc">"David, you have $1,200 in unused dental benefits this year. Your recommended crown on tooth #14 could be fully covered. Let's get that scheduled!"</div></div>
+            <div class="tl-item"><div class="tl-time">Day 7 — SMS Follow-up</div><div class="tl-title">Limited Availability</div><div class="tl-desc">"David, we have a few openings this week with Dr. Saeidi. Same-day appointments available. Reply YES to book!"</div></div>
+            <div class="tl-item booked"><div class="tl-time">Day 8 — ✅ Booked!</div><div class="tl-title">Appointment Confirmed</div><div class="tl-desc">March 15, 2:00 PM — Cleaning + Crown consultation</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO G: WORKFLOW AUTOMATION ===== -->
+<section class="demo-section" id="demo-g">
+  <div class="section-header">
+    <div class="tag" style="background:rgba(56,189,248,0.12);color:var(--accent7)">Service G</div>
+    <h2>Back-Office Workflow Automation</h2>
+    <p>Automate claims processing, EOB matching, staff tasks, and billing workflows.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" style="color:var(--accent7)">-65%</div><div class="label">Processing Time</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent3)">99.2%</div><div class="label">Claim Accuracy</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent5)">$8.7K</div><div class="label">Saved Monthly</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent4)">47</div><div class="label">Hrs Saved/Mo</div></div>
+  </div>
+  <div class="demo-box">
+    <div class="demo-toolbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">⚙️ workflow-engine.demo — Claims Processing Pipeline</div></div>
+    <div class="demo-body">
+      <div style="font-size:.85rem;font-weight:600;margin-bottom:1rem;color:var(--accent7)">🔧 Automated Claims Pipeline</div>
+      <div class="workflow">
+        <div class="wf-step"><div class="step-num">Step 1</div><div class="step-title">Claim Created</div><div class="step-desc">Treatment completed → auto-generate claim with CDT codes from clinical notes</div><div style="margin-top:.5rem"><span class="badge info">Trigger: Auto</span></div></div>
+        <div class="wf-step"><div class="step-num">Step 2</div><div class="step-title">AI Validation</div><div class="step-desc">Cross-check codes, verify patient eligibility, flag missing attachments</div><div style="margin-top:.5rem"><span class="badge success">Pass Rate: 94%</span></div></div>
+        <div class="wf-step"><div class="step-num">Step 3</div><div class="step-title">Auto-Submit</div><div class="step-desc">Submit to payer via EDI/clearinghouse with required documentation</div><div style="margin-top:.5rem"><span class="badge info">Avg: 2.3 min</span></div></div>
+        <div class="wf-step"><div class="step-num">Step 4</div><div class="step-title">Track & Match</div><div class="step-desc">Monitor claim status, auto-match EOBs when payment received</div><div style="margin-top:.5rem"><span class="badge warning">Tracking</span></div></div>
+        <div class="wf-step"><div class="step-num">Step 5</div><div class="step-title">Denial Handling</div><div class="step-desc">AI identifies denial reason, drafts appeal letter, re-submits automatically</div><div style="margin-top:.5rem"><span class="badge error">Appeals: 78% Win</span></div></div>
+      </div>
+      <div style="margin-top:1.5rem">
+        <div style="font-size:.85rem;font-weight:600;margin-bottom:.75rem;color:var(--accent3)">📊 Today's Pipeline Status</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem">
+          <div style="background:var(--surface2);border-radius:10px;padding:.85rem;border:1px solid var(--border)">
+            <div style="font-size:.75rem;color:var(--text3);margin-bottom:.25rem">Claims Submitted</div>
+            <div style="font-size:1.3rem;font-weight:700;color:var(--accent7)">23</div>
+            <div class="progress-bar"><div class="fill" style="width:92%;background:var(--accent7)"></div></div>
+          </div>
+          <div style="background:var(--surface2);border-radius:10px;padding:.85rem;border:1px solid var(--border)">
+            <div style="font-size:.75rem;color:var(--text3);margin-bottom:.25rem">Awaiting Payment</div>
+            <div style="font-size:1.3rem;font-weight:700;color:var(--accent5)">8</div>
+            <div class="progress-bar"><div class="fill" style="width:35%;background:var(--accent5)"></div></div>
+          </div>
+          <div style="background:var(--surface2);border-radius:10px;padding:.85rem;border:1px solid var(--border)">
+            <div style="font-size:.75rem;color:var(--text3);margin-bottom:.25rem">Paid & Matched</div>
+            <div style="font-size:1.3rem;font-weight:700;color:var(--accent3)">41</div>
+            <div class="progress-bar"><div class="fill" style="width:85%;background:var(--accent3)"></div></div>
+          </div>
+          <div style="background:var(--surface2);border-radius:10px;padding:.85rem;border:1px solid var(--border)">
+            <div style="font-size:.75rem;color:var(--text3);margin-bottom:.25rem">Denied → Auto-Appeal</div>
+            <div style="font-size:1.3rem;font-weight:700;color:var(--accent4)">3</div>
+            <div class="progress-bar"><div class="fill" style="width:12%;background:var(--accent4)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<script>
+// ===== DEMO A: AI RECEPTIONIST =====
+const responsesA = {
+  'cleaning': "I'd be happy to help you book a cleaning! 🦷 We have availability this week:\n\n• Tuesday, March 3 at 10:00 AM\n• Wednesday, March 4 at 2:30 PM\n• Friday, March 6 at 9:00 AM\n\nEach session is about 45 minutes. Would any of these work for you? I can also check next week if needed.",
+  'insurance': "Great question! We accept all PPO dental plans, including Delta Dental, Cigna, MetLife, Guardian, Aetna, and Blue Cross. We do not accept HMO, Denti-Cal, or Medi-Cal plans.\n\nIf you don't have insurance, we offer affordable monthly membership plans starting at $25/month that include unlimited cleanings and savings on all procedures. Would you like details?",
+  'hours': "Our office hours are:\n\n• Monday–Friday: 8:00 AM – 5:00 PM\n• Saturday & Sunday: Closed\n\nWe're located at 450 Sutter St, Suite 2500, San Francisco. Free Uber rides to and from your appointment! 🚗",
+  'emergency': "I'm sorry to hear you're having a dental emergency! 😟 We do offer same-day emergency appointments.\n\nLet me connect you directly with our on-call team right now. If you're in severe pain, please also consider visiting the UCSF Emergency Dental Clinic at (415) 476-1891.\n\nCan I get your name and callback number?",
+  'cost': "Here are our most common procedure costs:\n\n• Routine Cleaning: $150–$250\n• Deep Cleaning: $250–$400 per quadrant\n• Teeth Whitening: $350–$500\n• Crown: $1,000–$1,500\n• Invisalign: Starting at $4,500\n\nMost procedures are covered partially by insurance. Want me to check your specific coverage?",
+  'default': "I'd be happy to help with that! Let me look into this for you. In the meantime, I can:\n\n• Book an appointment\n• Check insurance coverage\n• Provide pricing information\n• Connect you with our team\n\nWhat would be most helpful?"
+};
+
+function getResponseA(msg) {
+  msg = msg.toLowerCase();
+  if (msg.includes('clean') || msg.includes('checkup') || msg.includes('appointment') || msg.includes('book')) return responsesA.cleaning;
+  if (msg.includes('insur') || msg.includes('delta') || msg.includes('ppo') || msg.includes('accept') || msg.includes('cover')) return responsesA.insurance;
+  if (msg.includes('hour') || msg.includes('open') || msg.includes('locat') || msg.includes('where') || msg.includes('address')) return responsesA.hours;
+  if (msg.includes('emergency') || msg.includes('pain') || msg.includes('broken') || msg.includes('urgent')) return responsesA.emergency;
+  if (msg.includes('cost') || msg.includes('price') || msg.includes('how much') || msg.includes('fee') || msg.includes('whiten')) return responsesA.cost;
+  return responsesA.default;
+}
+
+function sendA() {
+  const input = document.getElementById('inputA');
+  const chat = document.getElementById('chatA');
+  if (!input.value.trim()) return;
+  chat.innerHTML += `<div class="msg user">${input.value}</div>`;
+  const userMsg = input.value;
+  input.value = '';
+  chat.innerHTML += `<div class="msg bot" id="typingA"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.scrollTop = chat.scrollHeight;
+  setTimeout(() => {
+    document.getElementById('typingA').outerHTML = `<div class="msg bot"><div class="name">🤖 AI Receptionist</div>${getResponseA(userMsg).replace(/\n/g,'<br>')}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }, 1200);
+}
+
+// ===== DEMO B: CHATBOT =====
+const responsesB = {
+  'whiten': "Great choice! ✨ Our teeth whitening options:\n\n• In-Office Zoom Whitening: $450 (1 hour, immediate results)\n• Take-Home Custom Trays: $350 (2 weeks, gradual)\n• Combo Package: $650 (best value!)\n\nMost patients see 4–8 shades brighter! Want me to book a free whitening consultation?",
+  'invisalign': "Invisalign is one of our most popular services! 😁\n\n• Treatment cost: Starting at $4,500\n• Duration: 6–18 months depending on complexity\n• Free consultation available\n• We accept CareCredit financing\n\nDr. Saeidi is a certified Invisalign provider with 200+ cases completed. Book your free scan today?",
+  'insurance': "We accept all PPO dental plans! Just to check your specific coverage, I'll need:\n\n1. Insurance provider name\n2. Member ID number\n\nOr you can simply share a photo of your insurance card and I'll look it up instantly. What works best?",
+  'default': "Thanks for your interest! 😊 I can help with:\n\n• Booking appointments\n• Treatment pricing\n• Insurance questions\n• Our services & specialties\n\nWhat would you like to know more about?"
+};
+
+function getResponseB(msg) {
+  msg = msg.toLowerCase();
+  if (msg.includes('whiten') || msg.includes('bright') || msg.includes('white')) return responsesB.whiten;
+  if (msg.includes('invisalign') || msg.includes('brace') || msg.includes('straight')) return responsesB.invisalign;
+  if (msg.includes('insur') || msg.includes('cover') || msg.includes('accept') || msg.includes('ppo')) return responsesB.insurance;
+  return responsesB.default;
+}
+
+function sendB() {
+  const input = document.getElementById('inputB');
+  const chat = document.getElementById('chatB');
+  if (!input.value.trim()) return;
+  chat.innerHTML += `<div class="msg user">${input.value}</div>`;
+  const userMsg = input.value;
+  input.value = '';
+  chat.innerHTML += `<div class="msg bot" id="typingB"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.scrollTop = chat.scrollHeight;
+  setTimeout(() => {
+    document.getElementById('typingB').outerHTML = `<div class="msg bot"><div class="name">💬 Soothing Dental Chat</div>${getResponseB(userMsg).replace(/\n/g,'<br>')}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }, 1000);
+}
+
+// ===== DEMO D: INSURANCE CHECK =====
+function runInsuranceCheck() {
+  const el = document.getElementById('insurance-result');
+  el.innerHTML = `<div style="text-align:center;padding:1.5rem"><div class="typing" style="justify-content:center"><span></span><span></span><span></span></div><div style="font-size:.82rem;color:var(--text3);margin-top:.5rem">Verifying with Delta Dental...</div></div>`;
+  setTimeout(() => {
+    el.innerHTML = `
+      <div style="margin-bottom:.75rem"><span class="badge success">✅ VERIFIED — ACTIVE</span></div>
+      <div style="font-size:.82rem;color:var(--text2);margin-bottom:.75rem">
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)"><span>Provider</span><strong style="color:var(--text)">Delta Dental PPO</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)"><span>Member ID</span><strong style="color:var(--text)">DDC-892741563</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)"><span>Group #</span><strong style="color:var(--text)">GRP-45892</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)"><span>Effective Date</span><strong style="color:var(--text)">Jan 1, 2026</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)"><span>Annual Maximum</span><strong style="color:var(--text)">$2,000</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)"><span>Used YTD</span><strong style="color:var(--text)">$0</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)"><span style="font-weight:600;color:var(--accent3)">Remaining</span><strong style="color:var(--accent3)">$2,000</strong></div>
+      </div>
+      <div style="font-size:.82rem;font-weight:600;color:var(--accent3);margin-bottom:.5rem">Coverage for Requested Service:</div>
+      <div style="background:var(--surface3);border-radius:8px;padding:.75rem;font-size:.82rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span>Routine Cleaning (D1110)</span><span style="color:var(--accent3);font-weight:700">100% Covered</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span>Exam (D0120)</span><span style="color:var(--accent3);font-weight:700">100% Covered</span></div>
+        <div style="display:flex;justify-content:space-between"><span>X-Rays (D0220)</span><span style="color:var(--accent3);font-weight:700">100% Covered</span></div>
+      </div>
+      <div style="margin-top:.75rem;font-size:.78rem;color:var(--accent);background:rgba(34,211,238,0.08);padding:.5rem .75rem;border-radius:6px">💡 Patient has full benefits remaining. Recommend scheduling crown consultation (D2740) — 50% covered, est. patient cost: $500–$750.</div>
+    `;
+  }, 2000);
+}
+
+// ===== DEMO E: REVIEW REPLY =====
+function generateReply(btn) {
+  const card = btn.closest('.review-card');
+  btn.innerHTML = '<div class="typing" style="display:inline-flex"><span></span><span></span><span></span></div>';
+  setTimeout(() => {
+    btn.outerHTML = `<div class="review-reply">
+      <div class="ai-badge">✨ AI-Generated Reply</div>
+      Thank you so much, Priya! We love hearing that our headphones and Netflix make the experience enjoyable. Our team works hard to make every visit feel more like a spa day than a dental appointment. Can't wait to see you again! 🎧😊
+    </div>`;
+  }, 1500);
+}
+</script>
+</body>
+</html>
